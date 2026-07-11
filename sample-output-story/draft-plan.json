@@ -1,0 +1,119 @@
+{
+  "title": "User can reset password from login page",
+  "priority": "P2",
+  "tags": [
+    "@story",
+    "@draft",
+    "@auth"
+  ],
+  "affectedArea": "auth",
+  "entryUrl": "/login",
+  "actions": [
+    {
+      "kind": "login",
+      "description": "Open the login page",
+      "code": "await loginAs(page, 'buyer');",
+      "confidence": 0.75,
+      "reviewNotes": [
+        "Replace loginAs with your app auth fixture.",
+        "Use a non-production seeded user."
+      ]
+    },
+    {
+      "kind": "click",
+      "description": "Click Forgot password",
+      "code": "await page.getByRole('button', { name: \"Forgot Password\" }).click();",
+      "confidence": 0.7,
+      "reviewNotes": [
+        "Confirm button accessible name and disabled states."
+      ]
+    },
+    {
+      "kind": "fill",
+      "description": "Enter a valid account email",
+      "code": "await page.getByLabel(\"Email\").fill(\"VALUE\");",
+      "confidence": 0.65,
+      "reviewNotes": [
+        "Confirm accessible name of the field.",
+        "Move secrets/tokens into fixtures, not hard-coded strings."
+      ]
+    },
+    {
+      "kind": "click",
+      "description": "Submit the reset request",
+      "code": "await page.getByRole('button', { name: \"Continue\" }).click();",
+      "confidence": 0.7,
+      "reviewNotes": [
+        "Confirm button accessible name and disabled states."
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "assert",
+      "description": "User can open the forgot-password flow from the login page",
+      "code": "await expect(page.getByText(\"User can open the forgot-password flow from the\")).toBeVisible();",
+      "confidence": 0.45,
+      "reviewNotes": [
+        "Rewrite assertion to a stable locator contract."
+      ]
+    },
+    {
+      "kind": "assert",
+      "description": "User receives a reset confirmation after submitting a valid email",
+      "code": "await expect(page.getByText(\"User receives a reset confirmation after submitt\")).toBeVisible();",
+      "confidence": 0.55,
+      "reviewNotes": [
+        "Prefer role+name assertions over raw text when possible."
+      ]
+    },
+    {
+      "kind": "assert",
+      "description": "Invalid email shows a clear validation error",
+      "code": "await expect(page.getByRole('alert')).toHaveCount(0);\n  await expect(page).not.toHaveURL(/error|500/i);",
+      "confidence": 0.65,
+      "reviewNotes": [
+        "Also assert the positive outcome, not only absence of errors."
+      ]
+    },
+    {
+      "kind": "assert",
+      "description": "A confirmation message is shown",
+      "code": "await expect(page.getByText(\"A confirmation message is shown\")).toBeVisible();",
+      "confidence": 0.55,
+      "reviewNotes": [
+        "Prefer role+name assertions over raw text when possible."
+      ]
+    },
+    {
+      "kind": "assert",
+      "description": "No server error is displayed",
+      "code": "await expect(page.getByRole('alert')).toHaveCount(0);\n  await expect(page).not.toHaveURL(/error|500/i);",
+      "confidence": 0.65,
+      "reviewNotes": [
+        "Also assert the positive outcome, not only absence of errors."
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "loginAs",
+      "purpose": "Authenticate a seeded user without UI flakiness when possible",
+      "stub": "export async function loginAs(page: import('@playwright/test').Page, role: string) {\n  // TODO: API login or storageState for role\n  await page.goto('/login');\n  await page.getByLabel('Email').fill(`${role}@example.test`);\n  await page.getByLabel('Password').fill(process.env.E2E_PASSWORD ?? 'change-me');\n  await page.getByRole('button', { name: 'Sign in' }).click();\n}"
+    }
+  ],
+  "selectorStrategy": [
+    "Prefer getByRole / getByLabel / getByText over CSS selectors",
+    "Use data-testid only when role/label is unavailable",
+    "Keep one user-intent action per step for easier review"
+  ],
+  "stabilityNotes": [
+    "Avoid page.waitForTimeout; wait on locators or navigation instead",
+    "Assert URL or visible confirmation after critical mutations",
+    "Seed deterministic test data before coupon/payment flows",
+    "Treat generated code as a draft until review checklist is signed off"
+  ],
+  "engine": "local-rules-v1",
+  "providerUsed": "local",
+  "fallback": false
+}

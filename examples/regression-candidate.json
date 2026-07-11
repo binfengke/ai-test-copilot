@@ -1,0 +1,24 @@
+{
+  "category": "product_bug",
+  "confidence": 0.95,
+  "severity": "critical",
+  "testTitle": "Checkout fails after coupon is applied does not regress",
+  "priority": "P0",
+  "tags": [
+    "@regression",
+    "@product_bug",
+    "@checkout"
+  ],
+  "preconditions": [
+    "Environment: production, Chrome 126, tenant [ACCOUNT_ID]"
+  ],
+  "steps": [
+    "Log in as a buyer",
+    "Add a subscription plan to cart",
+    "Apply coupon SUMMER20",
+    "Click Pay now"
+  ],
+  "assertions": [
+    "payment page opens and the order is created."
+  ]
+}

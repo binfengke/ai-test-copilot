@@ -1,0 +1,91 @@
+{
+  "title": "Reports export stalls on large date ranges",
+  "priority": "P2",
+  "tags": [
+    "@free_text",
+    "@draft",
+    "@reports"
+  ],
+  "affectedArea": "reports",
+  "entryUrl": "/reports",
+  "actions": [
+    {
+      "kind": "login",
+      "description": "Log in as a finance analyst",
+      "code": "await loginAs(page, 'buyer');",
+      "confidence": 0.75,
+      "reviewNotes": [
+        "Replace loginAs with your app auth fixture.",
+        "Use a non-production seeded user."
+      ]
+    },
+    {
+      "kind": "goto",
+      "description": "Open the reports page",
+      "code": "await page.goto('/reports');",
+      "confidence": 0.7,
+      "reviewNotes": [
+        "Verify path matches the app router."
+      ]
+    },
+    {
+      "kind": "select",
+      "description": "Select last 90 days",
+      "code": "await page.getByRole('combobox').selectOption({ label: \"Option\" });",
+      "confidence": 0.55,
+      "reviewNotes": [
+        "Confirm control is a native select vs custom listbox."
+      ]
+    },
+    {
+      "kind": "click",
+      "description": "Click Export CSV",
+      "code": "await page.getByRole('button', { name: \"Export CSV\" }).click();",
+      "confidence": 0.7,
+      "reviewNotes": [
+        "Confirm button accessible name and disabled states."
+      ]
+    },
+    {
+      "kind": "wait",
+      "description": "Wait for the download to finish",
+      "code": "await expect(page.getByRole('status')).toBeHidden();",
+      "confidence": 0.4,
+      "reviewNotes": [
+        "Replace generic wait with a domain-specific ready signal."
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "assert",
+      "description": "The workflow completes without the reported failure.",
+      "code": "await expect(page.getByRole('alert')).toHaveCount(0);\n  await expect(page).not.toHaveURL(/error|500/i);",
+      "confidence": 0.65,
+      "reviewNotes": [
+        "Also assert the positive outcome, not only absence of errors."
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "loginAs",
+      "purpose": "Authenticate a seeded user without UI flakiness when possible",
+      "stub": "export async function loginAs(page: import('@playwright/test').Page, role: string) {\n  // TODO: API login or storageState for role\n  await page.goto('/login');\n  await page.getByLabel('Email').fill(`${role}@example.test`);\n  await page.getByLabel('Password').fill(process.env.E2E_PASSWORD ?? 'change-me');\n  await page.getByRole('button', { name: 'Sign in' }).click();\n}"
+    }
+  ],
+  "selectorStrategy": [
+    "Prefer getByRole / getByLabel / getByText over CSS selectors",
+    "Use data-testid only when role/label is unavailable",
+    "Keep one user-intent action per step for easier review"
+  ],
+  "stabilityNotes": [
+    "Avoid page.waitForTimeout; wait on locators or navigation instead",
+    "Assert URL or visible confirmation after critical mutations",
+    "Seed deterministic test data before coupon/payment flows",
+    "Treat generated code as a draft until review checklist is signed off"
+  ],
+  "engine": "local-rules-v1",
+  "providerUsed": "local",
+  "fallback": false
+}

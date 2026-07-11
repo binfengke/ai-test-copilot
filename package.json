@@ -1,0 +1,54 @@
+{
+  "name": "ai-test-copilot",
+  "version": "0.1.0",
+  "description": "Local-first Playwright test drafting from user stories or support-to-regression-bot candidates.",
+  "type": "module",
+  "bin": {
+    "ai-test-copilot": "dist/cli.js",
+    "atc": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "sample-output",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test tests/input.test.ts tests/planner.test.ts tests/generator.test.ts tests/review.test.ts tests/providers-local.test.ts tests/providers-llm.test.ts tests/resolve.test.ts tests/draft.test.ts",
+    "check": "npm run build && npm test",
+    "sample": "tsx src/cli.ts draft --from examples/regression-candidate.json --output-dir sample-output --provider local",
+    "sample:story": "tsx src/cli.ts draft --story examples/user-story.md --output-dir sample-output-story --provider local",
+    "sample:input": "tsx src/cli.ts draft --input examples/free-text-notes.md --output-dir sample-output-input --provider local"
+  },
+  "keywords": [
+    "qa",
+    "sdet",
+    "playwright",
+    "test-authoring",
+    "ai-assisted-testing",
+    "regression-testing"
+  ],
+  "author": "Binfeng Ke",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/binfengke/ai-test-copilot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/binfengke/ai-test-copilot/issues"
+  },
+  "homepage": "https://github.com/binfengke/ai-test-copilot#readme",
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

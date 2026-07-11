@@ -1,0 +1,89 @@
+{
+  "title": "Checkout fails after coupon is applied does not regress",
+  "priority": "P0",
+  "tags": [
+    "@regression",
+    "@product_bug",
+    "@checkout",
+    "@draft"
+  ],
+  "affectedArea": "checkout",
+  "entryUrl": "/checkout",
+  "actions": [
+    {
+      "kind": "login",
+      "description": "Log in as a buyer",
+      "code": "await loginAs(page, 'buyer');",
+      "confidence": 0.75,
+      "reviewNotes": [
+        "Replace loginAs with your app auth fixture.",
+        "Use a non-production seeded user."
+      ]
+    },
+    {
+      "kind": "click",
+      "description": "Add a subscription plan to cart",
+      "code": "await page.getByRole('button', { name: \"Add to cart\" }).click();",
+      "confidence": 0.7,
+      "reviewNotes": [
+        "Confirm button accessible name and disabled states."
+      ]
+    },
+    {
+      "kind": "fill",
+      "description": "Apply coupon SUMMER20",
+      "code": "await page.getByLabel(\"Coupon code\").fill(\"SUMMER20\");",
+      "confidence": 0.65,
+      "reviewNotes": [
+        "Confirm accessible name of the field.",
+        "Move secrets/tokens into fixtures, not hard-coded strings."
+      ]
+    },
+    {
+      "kind": "click",
+      "description": "Click Pay now",
+      "code": "await page.getByRole('button', { name: \"Pay Now\" }).click();",
+      "confidence": 0.7,
+      "reviewNotes": [
+        "Confirm button accessible name and disabled states."
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "assert",
+      "description": "payment page opens and the order is created.",
+      "code": "await expect(page).toHaveURL(/checkout|payment|success|orders?/i);",
+      "confidence": 0.6,
+      "reviewNotes": [
+        "Tighten URL pattern to the real success route."
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "loginAs",
+      "purpose": "Authenticate a seeded user without UI flakiness when possible",
+      "stub": "export async function loginAs(page: import('@playwright/test').Page, role: string) {\n  // TODO: API login or storageState for role\n  await page.goto('/login');\n  await page.getByLabel('Email').fill(`${role}@example.test`);\n  await page.getByLabel('Password').fill(process.env.E2E_PASSWORD ?? 'change-me');\n  await page.getByRole('button', { name: 'Sign in' }).click();\n}"
+    },
+    {
+      "name": "seedCheckoutCart",
+      "purpose": "Create deterministic cart/subscription state before payment assertions",
+      "stub": "export async function seedCheckoutCart(request: import('@playwright/test').APIRequestContext) {\n  // TODO: call test-only seed API or factory\n  return { cartId: 'seed-cart-1', coupon: 'SUMMER20' };\n}"
+    }
+  ],
+  "selectorStrategy": [
+    "Prefer getByRole / getByLabel / getByText over CSS selectors",
+    "Use data-testid only when role/label is unavailable",
+    "Keep one user-intent action per step for easier review"
+  ],
+  "stabilityNotes": [
+    "Avoid page.waitForTimeout; wait on locators or navigation instead",
+    "Assert URL or visible confirmation after critical mutations",
+    "Seed deterministic test data before coupon/payment flows",
+    "Treat generated code as a draft until review checklist is signed off"
+  ],
+  "engine": "local-rules-v1",
+  "providerUsed": "local",
+  "fallback": false
+}

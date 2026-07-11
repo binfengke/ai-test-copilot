@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+ai-test-copilot-output/
+out/
+draft-out/
+s2r-out/
+.DS_Store
+Thumbs.db
